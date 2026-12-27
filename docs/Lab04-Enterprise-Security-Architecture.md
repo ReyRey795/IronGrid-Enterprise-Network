@@ -46,5 +46,25 @@ Implemented router-on-a-stick using 802.1Q subinterfaces on Gi0/0.
 ### Security Finding
 VLAN segmentation alone does not restrict routed traffic. Layer 3 access controls are required to enforce least privilege between security zones.
 
+## Phase 3: Database Access Control
+
+Applied extended ACLs to Gi0/0.50 in both directions.
+
+- DB-INGRESS: permits APP-01 TCP destination port 3306 and ICMP echo; denies all other routed traffic toward the database VLAN.
+- DB-EGRESS: permits TCP responses from source port 3306 with ACK/RST flags and ICMP echo replies to APP-01; denies other traffic from the database VLAN.
+
+### Test Results
+| Test | Expected | Result |
+|---|---|---|
+| APP-01 pings DB-01 | Allow | Pass |
+| WEB-01 pings DB-01 | Deny | Pass |
+| Engineering pings DB-01 | Deny | Pass |
+| DB-01 initiates ping to APP-01 | Deny | Pass |
+
+ACL counters verified 8 permitted requests, 8 denied requests, 4 permitted replies, and 4 denied outbound packets.
+
+### Limitations
+TCP 3306 policy is configured but no real MySQL service was tested. These ACLs are stateless packet filters, not a stateful firewall.
+
 ## Next Phase
-Implement and test ACLs to restrict unauthorized traffic between VLANs.
+Enforce access policies for the application and web zones, then document and validate the complete architecture.
