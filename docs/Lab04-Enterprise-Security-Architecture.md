@@ -26,5 +26,25 @@ Design a segmented enterprise network that limits unauthorized access and latera
 - show interfaces trunk: verified allowed VLANs and forwarding state.
 - show interfaces status: verified unused ports are disabled.
 
+## Phase 2: Inter-VLAN Routing
+
+Implemented router-on-a-stick using 802.1Q subinterfaces on Gi0/0.
+
+| VLAN | Subnet | Default gateway | Endpoint |
+|---|---|---|---|
+| 10 | 192.168.10.0/24 | 192.168.10.1 | 192.168.10.10 |
+| 20 | 192.168.20.0/24 | 192.168.20.1 | 192.168.20.11 |
+| 30 | 192.168.30.0/24 | 192.168.30.1 | 192.168.30.10 |
+| 40 | 192.168.40.0/24 | 192.168.40.1 | 192.168.40.10 |
+| 50 | 192.168.50.0/24 | 192.168.50.1 | 192.168.50.10 |
+
+### Verification
+- All five router subinterfaces were up/up.
+- Engineering successfully reached Operations and all three server VLANs.
+- WEB-01 reached DB-01 with zero packet loss, demonstrating unrestricted inter-VLAN routing before ACL enforcement.
+
+### Security Finding
+VLAN segmentation alone does not restrict routed traffic. Layer 3 access controls are required to enforce least privilege between security zones.
+
 ## Next Phase
-Configure inter-VLAN routing and enforce least-privilege access with ACLs. Routing and traffic-policy testing are not yet implemented.
+Implement and test ACLs to restrict unauthorized traffic between VLANs.
